@@ -1,6 +1,7 @@
 package me.gamingto12.geforce.config;
 
 import java.util.HashSet;
+import java.util.Collection;
 import java.util.Set;
 
 import me.gamingto12.geforce.GeForce;
@@ -69,6 +70,29 @@ public final class Settings
 
     public Set<String> discordStaffRoleIds()
     {
-        return new HashSet<>(config().getStringList("discord.staff-role-ids"));
+        final Set<String> ids = new HashSet<>();
+        final Object configured = config().get("discord.staff-role-ids");
+        if (configured instanceof Collection<?> values)
+        {
+            values.forEach(value -> addRoleIds(ids, value));
+        }
+        else
+            addRoleIds(ids, configured);
+        return ids;
+    }
+
+    private static void addRoleIds(Set<String> ids, Object value)
+    {
+        if (value == null)
+            return;
+
+        for (String part : String.valueOf(value).split(","))
+        {
+            String id = part.trim();
+            if (id.startsWith("<@&") && id.endsWith(">"))
+                id = id.substring(3, id.length() - 1).trim();
+            if (!id.isEmpty())
+                ids.add(id);
+        }
     }
 }

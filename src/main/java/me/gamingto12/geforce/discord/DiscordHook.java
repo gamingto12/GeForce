@@ -217,7 +217,18 @@ public final class DiscordHook implements ReportListener
         if (member == null)
             return false;
         final Set<String> allowed = plugin.settings().discordStaffRoleIds();
-        return member.getRoleIds().stream().anyMatch(role -> allowed.contains(role.asString()));
+        if (allowed.isEmpty())
+            return false;
+        final Set<String> actual = member.getRoleIds().stream()
+                .map(Snowflake::asString)
+                .collect(java.util.stream.Collectors.toSet());
+        boolean allowedRole = actual.stream().anyMatch(allowed::contains);
+        if (!allowedRole)
+        {
+            logger.debug("Discord report button denied for {}: configured role IDs={}, member role IDs={}",
+                    member.getId().asString(), allowed, actual);
+        }
+        return allowedRole;
     }
 
     private static String alreadyHandled(@Nullable Report report)

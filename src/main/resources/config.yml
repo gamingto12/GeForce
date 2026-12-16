@@ -22,7 +22,8 @@ discord:
   enabled: true
   # The channel NAME in Hexalon's config. "reports" means discord.channels.reports-id in Hexalon's config.yml.
   channel: "reports"
-  # Discord role IDs that may press the Claim / Close / Dismiss buttons. Empty means nobody can.
+  # Discord role IDs that may press the Claim / Close / Dismiss buttons. Use a YAML list; empty means nobody can.
+  # A single ID may also be provided as a quoted string.
   staff-role-ids: []
 
 messages:
