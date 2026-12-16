@@ -1,0 +1,120 @@
+package me.gamingto12.geforce.listener;
+
+import me.gamingto12.api.HexalonApi;
+import me.gamingto12.api.minecraft.listener.HexalonListener;
+import me.gamingto12.geforce.GeForce;
+import me.gamingto12.geforce.model.StaffChatEvent;
+import me.gamingto12.geforce.util.TextUtils;
+import net.kyori.adventure.key.Namespaced;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+
+import java.util.Objects;
+
+public final class StaffChatFormatter extends HexalonListener<GeForce>
+{
+    private static final String CHAT_FORMAT =
+            "<dark_gray>[<red>Staff</red>] <gold><name><tag> <dark_gray>-> <red><message>";
+
+    private final HexalonApi api;
+    private final Namespaced key;
+
+    public StaffChatFormatter()
+    {
+        this.api = HexalonApi.get();
+        this.key = new NamespacedKey(plugin, "hexalon");
+    }
+
+    @EventHandler
+    public void onAdminChat(StaffChatEvent event)
+    {
+        final String senderName = event.getSenderName() != null
+                ? event.getSenderName()
+                : (event.getCommandSender() != null ? event.getCommandSender().getName() : "Console");
+
+        final Component senderDisplay = event.getSenderDisplay() != null
+                ? event.getSenderDisplay()
+                : Component.text(senderName);
+
+        final Component formatted = mmDeserialize(CHAT_FORMAT,
+                Placeholder.unparsed("name", senderName),
+                Placeholder.component("display_name", senderDisplay),
+                Placeholder.component("tag", resolveTag(event)),
+                Placeholder.component("message", event.getMessage()));
+
+        Bukkit.broadcast(formatted, "geforce.staff");
+    }
+
+    @EventHandler
+    public void discordToAdminChat(StaffChatEvent event)
+    {
+        // Don't echo what we forwarded from Discord, and do nothing without a dedicated channel (staff only!)
+        if (event.getSource().equals(key) || api.channels().id("adminchat").isEmpty())
+            return;
+
+        final CommandSender sender = event.getCommandSender();
+        final String senderName = event.getSenderName() != null ? event.getSenderName() : Objects.requireNonNull(sender).getName();
+        final String message = TextUtils.plainText(event.getMessage());
+
+        if (sender instanceof Player player && api.webhooks().isEnabled())
+        {
+            api.webhooks().sendAsPlayer("adminchat", player, message).exceptionally(error ->
+            {
+                api.channels().send("adminchat", "**" + escape(player.getName()) + "** » " + message).subscribe();
+                return null;
+            });
+            return;
+        }
+
+        final String displayName = getSenderDisplayName(sender, event.getSenderDisplay(), senderName);
+        api.channels().send("adminchat", "**" + escape(displayName) + "** » " + message).subscribe();
+    }
+
+    /**
+     * @return " <prefix>" for an in-game player with a LuckPerms prefix, " [Discord]" for a
+     *         Discord-origin message, or an empty component otherwise. The leading space is baked
+     *         in here (rather than in the format string) so the tag disappears cleanly when empty.
+     */
+    private Component resolveTag(StaffChatEvent event)
+    {
+        if (event.getSource().equals(StaffChatEvent.DISCORD_SOURCE))
+        {
+            return mmDeserialize(" <dark_gray>[<blue>Discord</blue>]");
+        }
+
+        if (event.getCommandSender() instanceof ConsoleCommandSender)
+        {
+            return mmDeserialize(" <dark_gray>[<dark_purple>Console</dark_purple>]");
+        }
+
+        return Component.empty();
+    }
+
+    private String getSenderDisplayName(CommandSender sender, Component fallback, String senderName)
+    {
+        if (sender instanceof ConsoleCommandSender || sender instanceof RemoteConsoleCommandSender)
+            return sender.getName();
+
+        if (sender instanceof Mob mob && mob.customName() != null)
+            return TextUtils.plainText(mob.customName());
+
+        if (fallback != null)
+            return TextUtils.plainText(fallback);
+
+        return sender != null ? sender.getName() : senderName;
+    }
+
+    /** Stops names from formatting Discord messages. */
+    private static String escape(String text)
+    {
+        return text.replaceAll("([\\\\*_~`|>])", "\\\\$1");
+    }
+}

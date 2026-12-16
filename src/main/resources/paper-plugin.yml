@@ -1,0 +1,25 @@
+name: GeForce
+version: '${version}'
+main: me.gamingto12.geforce.GeForce
+api-version: '26.2'
+authors: [gamingto12]
+description: Player report system with in-game staff tools and optional Discord integration
+website: https://gamingto12.me
+
+dependencies:
+  server:
+    Hexalon:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  geforce.staff:
+    default: op
+    description: Permission granted to staff members to manage reports
+  geforce.report:
+    default: not op
+    description: Permission granted to regular members allowing them to report
+  geforce.bypass-cooldown:
+    default: op
+    description: Not limited by the report cooldown

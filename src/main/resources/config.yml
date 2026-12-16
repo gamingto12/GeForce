@@ -1,0 +1,58 @@
+# GeForce configuration. Run /reports reload after editing.
+# Text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
+
+settings:
+  # Seconds a player must wait between reports (players with geforce.bypass-cooldown are exempt).
+  report-cooldown-seconds: 60
+  min-reason-length: 3
+  max-reason-length: 200
+
+evidence:
+  # How many of the reported player's most recent chat lines are saved with a report. 0 turns this off.
+  chat-lines: 10
+
+alerts:
+  # Tell online staff (geforce.staff) when a report arrives.
+  enabled: true
+  # A sound key, or "" for none. Examples: entity.experience_orb.pickup, block.note_block.bell
+  sound: "entity.experience_orb.pickup"
+
+# Discord support needs the Hexalon plugin. Without it GeForce works fine, just without Discord.
+discord:
+  enabled: true
+  # The channel NAME in Hexalon's config. "reports" means discord.channels.reports-id in Hexalon's config.yml.
+  channel: "reports"
+  # Discord role IDs that may press the Claim / Close / Dismiss buttons. Empty means nobody can.
+  staff-role-ids: []
+
+messages:
+  report-sent: "<green>Thanks! Your report <gray>#<id></gray> against <white><target></white> was sent to staff."
+  report-self: "<red>You cannot report yourself."
+  report-cooldown: "<red>Please wait <seconds>s before sending another report."
+  report-duplicate: "<red>You already have an open report against <white><target></white>."
+  report-reason-short: "<red>Please give a reason of at least <min> characters."
+  report-reason-long: "<red>Please keep the reason under <max> characters."
+  report-failed: "<red>Your report could not be saved. Please tell a staff member."
+
+  staff-alert: "<red><bold>REPORT</bold> <gray>#<id> <white><reporter> <gray>reported <white><target><gray>: <yellow><reason> <click:run_command:'/reports info <id>'><hover:show_text:'Click to view'><aqua>[view]</aqua></hover></click>"
+  staff-join: "<yellow>There are <count> open report(s). <click:run_command:'/reports list'><aqua>[view]</aqua></click>"
+
+  reports-empty: "<green>There are no open reports."
+  reports-header: "<gold>Open reports <gray>(<count>)"
+  reports-line: "<click:run_command:'/reports info <id>'><gray>#<id> <color:<status_color>><status></color> <white><target></white> <dark_gray>·</dark_gray> <gray>by <reporter>, <ago> ago: <white><reason>"
+  info: "<gold>Report #<id> <color:<status_color>>(<status>)</color><newline><gray>Reported player: <white><target><newline><gray>Reporter: <white><reporter><newline><gray>Reason: <yellow><reason><newline><gray>Location: <white><world> <x> <y> <z><newline><gray>Filed: <white><ago> ago<newline><gray>Handled by: <white><handler><newline><gray>Note: <white><note_dash><newline><gray>Recent chat of <target>:<newline><white><evidence>"
+  info-actions: "<click:run_command:'/reports claim <id>'><green>[claim]</green></click> <click:run_command:'/reports tp <id>'><aqua>[teleport]</aqua></click> <click:suggest_command:'/reports close <id> '><gold>[close]</gold></click> <click:suggest_command:'/reports dismiss <id> '><gray>[dismiss]</gray></click>"
+  not-found: "<red>There is no report #<id>."
+  already-handled: "<red>Report #<id> is already <status> (handled by <handler>)."
+  claimed: "<green>You claimed report #<id>."
+  closed: "<green>Report #<id> closed."
+  dismissed: "<green>Report #<id> dismissed."
+  teleported: "<green>Teleported to where report #<id> was filed."
+  teleport-failed: "<red>That world is not loaded."
+  players-only: "<red>Only players can do that."
+  reloaded: "<green>GeForce configuration reloaded."
+  error: "<red>Something went wrong. See the console."
+
+  notify-claimed: "<green>A staff member is looking into your report <gray>#<id></gray> against <white><target></white>."
+  notify-closed: "<green>Your report <gray>#<id></gray> against <white><target></white> was handled. <gray><note>"
+  notify-dismissed: "<gray>Your report #<id> against <target> was reviewed and no action was taken. <note>"
