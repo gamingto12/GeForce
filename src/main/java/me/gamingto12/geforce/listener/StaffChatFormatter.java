@@ -1,17 +1,17 @@
 package me.gamingto12.geforce.listener;
 
+import discord4j.core.object.entity.PartialMember;
 import discord4j.core.object.entity.User;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.message.MessageCreateEvent;
-import discord4j.core.object.entity.User;
 import me.gamingto12.api.HexalonApi;
 import me.gamingto12.api.event.DiscordReadyEvent;
 import me.gamingto12.api.event.DiscordShutdownEvent;
 import me.gamingto12.api.event.Subscribe;
+import me.gamingto12.api.minecraft.helpers.TextUtils;
 import me.gamingto12.api.minecraft.listener.HexalonListener;
 import me.gamingto12.geforce.GeForce;
 import me.gamingto12.geforce.model.StaffChatEvent;
-import me.gamingto12.geforce.util.TextUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
@@ -70,7 +70,7 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
     @Subscribe
     public void onDiscordShutdown(DiscordShutdownEvent event)
     {
-        Disposable current = discordMessages;
+        final Disposable current = discordMessages;
         if (current != null)
         {
             current.dispose();
@@ -80,7 +80,7 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
 
     private void attachDiscord(GatewayDiscordClient client)
     {
-        Disposable previous = discordMessages;
+        final Disposable previous = discordMessages;
         if (previous != null)
             previous.dispose();
 
@@ -100,7 +100,7 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
                 return Mono.empty();
 
             final String senderName = event.getMember()
-                    .map(member -> member.getDisplayName())
+                    .map(PartialMember::getDisplayName)
                     .orElseGet(() -> event.getMessage().getAuthor()
                             .map(User::getUsername)
                             .orElse("Discord"));
@@ -121,7 +121,7 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
 
         final CommandSender sender = event.getCommandSender();
         final String senderName = event.getSenderName() != null ? event.getSenderName() : Objects.requireNonNull(sender).getName();
-        final String message = TextUtils.plainText(event.getMessage());
+        final String message = TextUtils.toPlainText(event.getMessage());
 
         if (sender instanceof Player player && api.webhooks().isEnabled())
         {
@@ -163,10 +163,10 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
             return sender.getName();
 
         if (sender instanceof Mob mob && mob.customName() != null)
-            return TextUtils.plainText(mob.customName());
+            return TextUtils.toPlainText(mob.customName());
 
         if (fallback != null)
-            return TextUtils.plainText(fallback);
+            return TextUtils.toPlainText(fallback);
 
         return sender != null ? sender.getName() : senderName;
     }

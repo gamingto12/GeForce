@@ -11,7 +11,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
-    implementation("me.gamingto12:hexalon-minecraft-api:1.5.3")
+    implementation("me.gamingto12:hexalon-minecraft-api:1.5.5")
     compileOnly("me.gamingto12:hexalon-api:1.5.3")
     implementation("org.projectlombok:lombok:1.18.46")
     annotationProcessor("org.projectlombok:lombok:1.18.46")

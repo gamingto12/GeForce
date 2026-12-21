@@ -2,21 +2,19 @@ package me.gamingto12.geforce.config;
 
 import java.util.Locale;
 
+import me.gamingto12.api.minecraft.helpers.TextUtils;
 import me.gamingto12.geforce.GeForce;
 import org.jetbrains.annotations.Nullable;
 
 import me.gamingto12.geforce.model.Report;
 import me.gamingto12.geforce.util.TimeAgo;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 
 /** Messages from the {@code messages} section of config.yml, rendered with MiniMessage. */
 public final class Messages
 {
-    private static final MiniMessage MINI = MiniMessage.miniMessage();
-
     private final GeForce plugin;
 
     public Messages(GeForce plugin)
@@ -29,7 +27,7 @@ public final class Messages
         final String raw = plugin.getConfig().getString("messages." + key);
         if (raw == null)
             return Component.text("Missing message: " + key);
-        return MINI.deserialize(raw, placeholders);
+        return TextUtils.mm(raw, placeholders);
     }
 
     public static TagResolver report(Report report)
