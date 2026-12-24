@@ -1,5 +1,6 @@
 package me.gamingto12.geforce.listener;
 
+import me.gamingto12.api.minecraft.helpers.TextUtils;
 import me.gamingto12.api.minecraft.listener.HexalonListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,7 +25,7 @@ public final class StaffJoinListener extends HexalonListener<GeForce>
     @EventHandler
     public void onJoin(PlayerJoinEvent event)
     {
-        Player player = event.getPlayer();
+        final Player player = event.getPlayer();
         if (!player.hasPermission("geforce.staff"))
             return;
 
@@ -33,7 +34,7 @@ public final class StaffJoinListener extends HexalonListener<GeForce>
                 {
                     if (count > 0 && player.isOnline())
                         player.sendMessage(plugin.messages().get("staff-join",
-                                Placeholder.parsed("count", Integer.toString(count))));
+                                TextUtils.placeholder("count", Integer.toString(count))));
                 }).exceptionally(error ->
                 {
                     plugin.getSLF4JLogger().warn("Could not count open reports", error);

@@ -3,6 +3,7 @@ package me.gamingto12.geforce.command;
 import java.util.Optional;
 
 import me.gamingto12.api.minecraft.command.HexalonCommand;
+import me.gamingto12.api.minecraft.helpers.TextUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -96,8 +97,8 @@ public final class ReportsCommand extends HexalonCommand<GeForce>
                 return;
             }
             sender.sendMessage(plugin.messages().get("reports-header",
-                    Placeholder.parsed("count", Integer.toString(reports.size()))));
-            for (Report report : reports)
+                    TextUtils.placeholder("count", Integer.toString(reports.size()))));
+            for (final Report report : reports)
                 sender.sendMessage(plugin.messages().get("reports-line", Messages.report(report, 50)));
         }).exceptionally(error -> failed(sender, error));
     }
@@ -108,10 +109,10 @@ public final class ReportsCommand extends HexalonCommand<GeForce>
         {
             if (found.isEmpty())
             {
-                sender.sendMessage(plugin.messages().get("not-found", Placeholder.parsed("id", Integer.toString(id))));
+                sender.sendMessage(plugin.messages().get("not-found", TextUtils.placeholder("id", Integer.toString(id))));
                 return;
             }
-            Report report = found.get();
+            final Report report = found.get();
             sender.sendMessage(plugin.messages().get("info", Messages.report(report)));
             if (report.status().isActive())
                 sender.sendMessage(plugin.messages().get("info-actions", Messages.report(report)));
@@ -143,18 +144,18 @@ public final class ReportsCommand extends HexalonCommand<GeForce>
         {
             if (found.isEmpty())
             {
-                staff.sendMessage(plugin.messages().get("not-found", Placeholder.parsed("id", Integer.toString(id))));
+                staff.sendMessage(plugin.messages().get("not-found", TextUtils.placeholder("id", Integer.toString(id))));
                 return;
             }
-            Report report = found.get();
-            World world = Bukkit.getWorld(report.world());
+            final Report report = found.get();
+            final World world = Bukkit.getWorld(report.world());
             if (world == null)
             {
                 staff.sendMessage(plugin.messages().get("teleport-failed"));
                 return;
             }
             staff.teleportAsync(new Location(world, report.x(), report.y(), report.z()));
-            staff.sendMessage(plugin.messages().get("teleported", Placeholder.parsed("id", Integer.toString(id))));
+            staff.sendMessage(plugin.messages().get("teleported", TextUtils.placeholder("id", Integer.toString(id))));
         }).exceptionally(error -> failed(staff, error));
     }
 
@@ -163,12 +164,12 @@ public final class ReportsCommand extends HexalonCommand<GeForce>
         Optional<Report> report = Optional.ofNullable(outcome.report());
         switch (outcome.result())
         {
-            case OK -> sender.sendMessage(plugin.messages().get(successKey, Placeholder.parsed("id", Integer.toString(id))));
+            case OK -> sender.sendMessage(plugin.messages().get(successKey, TextUtils.placeholder("id", Integer.toString(id))));
             case NOT_FOUND -> sender.sendMessage(plugin.messages().get("not-found",
-                    Placeholder.parsed("id", Integer.toString(id))));
+                    TextUtils.placeholder("id", Integer.toString(id))));
             case ALREADY_HANDLED ->
             {
-                Component message = report.isPresent()
+                final Component message = report.isPresent()
                         ? plugin.messages().get("already-handled", Messages.report(report.get()))
                         : plugin.messages().get("error");
                 sender.sendMessage(message);

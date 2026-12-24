@@ -42,21 +42,21 @@ public final class Messages
                 : report.reason().substring(0, Math.max(0, maxReason - 1)) + "…";
 
         return TagResolver.resolver(
-                Placeholder.parsed("id", Integer.toString(report.id())),
-                Placeholder.parsed("status", report.status().name().toLowerCase(Locale.ROOT)),
-                Placeholder.parsed("status_color", report.status().color()),
-                Placeholder.unparsed("reporter", report.reporterName()),
-                Placeholder.unparsed("target", report.targetName()),
-                Placeholder.unparsed("reason", reason),
-                Placeholder.unparsed("world", report.world()),
-                Placeholder.unparsed("x", Long.toString(Math.round(report.x()))),
-                Placeholder.unparsed("y", Long.toString(Math.round(report.y()))),
-                Placeholder.unparsed("z", Long.toString(Math.round(report.z()))),
-                Placeholder.unparsed("ago", TimeAgo.since(report.createdAt())),
-                Placeholder.unparsed("handler", orDash(report.handledBy())),
-                Placeholder.unparsed("note", report.note() == null ? "" : report.note()),
-                Placeholder.unparsed("note_dash", orDash(report.note())),
-                Placeholder.unparsed("evidence", report.evidence().isBlank() ? "-" : report.evidence()));
+                TextUtils.placeholder("id", Integer.toString(report.id())),
+                TextUtils.placeholder("status", report.status().name().toLowerCase(Locale.ROOT)),
+                TextUtils.placeholder("status_color", report.status().color()),
+                TextUtils.placeholder("reporter", report.reporterName()),
+                TextUtils.placeholder("target", report.targetName()),
+                TextUtils.placeholder("reason", reason),
+                TextUtils.placeholder("world", report.world()),
+                TextUtils.placeholder("x", Long.toString(Math.round(report.x()))),
+                TextUtils.placeholder("y", Long.toString(Math.round(report.y()))),
+                TextUtils.placeholder("z", Long.toString(Math.round(report.z()))),
+                TextUtils.placeholder("ago", TimeAgo.since(report.createdAt())),
+                TextUtils.placeholder("handler", orDash(report.handledBy())),
+                TextUtils.placeholder("note", report.note() == null ? "" : report.note()),
+                TextUtils.placeholder("note_dash", orDash(report.note())),
+                TextUtils.placeholder("evidence", report.evidence().isBlank() ? "-" : report.evidence()));
     }
 
     private static String orDash(@Nullable String value)

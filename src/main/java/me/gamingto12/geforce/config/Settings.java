@@ -23,11 +23,6 @@ public final class Settings
         return plugin.getConfig();
     }
 
-    public Component staffChatFormat()
-    {
-        return plugin.messages().get("staff-chat");
-    }
-
     public int cooldownSeconds()
     {
         return Math.max(0, config().getInt("settings.report-cooldown-seconds", 60));

@@ -53,10 +53,10 @@ public final class StaffChatFormatter extends HexalonListener<GeForce>
                 : Component.text(senderName);
 
         final Component formatted = mmDeserialize(CHAT_FORMAT,
-                Placeholder.unparsed("name", senderName),
-                Placeholder.component("display_name", senderDisplay),
-                Placeholder.component("tag", resolveTag(event)),
-                Placeholder.component("message", event.getMessage()));
+                TextUtils.placeholder("name", senderName),
+                TextUtils.placeholder("display_name", senderDisplay),
+                TextUtils.placeholder("tag", resolveTag(event)),
+                TextUtils.placeholder("message", event.getMessage()));
 
         Bukkit.broadcast(formatted, "geforce.staff");
     }

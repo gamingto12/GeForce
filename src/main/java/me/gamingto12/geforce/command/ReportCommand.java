@@ -6,6 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import me.gamingto12.api.minecraft.command.HexalonCommand;
+import me.gamingto12.api.minecraft.helpers.TextUtils;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -68,13 +69,13 @@ public final class ReportCommand extends HexalonCommand<GeForce>
         if (reason.length() < settings.minReasonLength())
         {
             reporter.sendMessage(plugin.messages().get("report-reason-short",
-                    Placeholder.parsed("min", Integer.toString(settings.minReasonLength()))));
+                    TextUtils.placeholder("min", Integer.toString(settings.minReasonLength()))));
             return;
         }
         if (reason.length() > settings.maxReasonLength())
         {
             reporter.sendMessage(plugin.messages().get("report-reason-long",
-                    Placeholder.parsed("max", Integer.toString(settings.maxReasonLength()))));
+                    TextUtils.placeholder("max", Integer.toString(settings.maxReasonLength()))));
             return;
         }
 
@@ -82,7 +83,7 @@ public final class ReportCommand extends HexalonCommand<GeForce>
         if (remaining > 0)
         {
             reporter.sendMessage(plugin.messages().get("report-cooldown",
-                    Placeholder.parsed("seconds", Long.toString(remaining))));
+                    TextUtils.placeholder("seconds", Long.toString(remaining))));
             return;
         }
 
@@ -101,14 +102,14 @@ public final class ReportCommand extends HexalonCommand<GeForce>
                     if (duplicate)
                     {
                         reporter.sendMessage(plugin.messages().get("report-duplicate",
-                                Placeholder.unparsed("target", report.targetName())));
+                                TextUtils.placeholder("target", report.targetName())));
                         return CompletableFuture.<Void>completedFuture(null);
                     }
                     lastReport.put(reporter.getUniqueId(), System.currentTimeMillis());
                     return service.create(report).thenAccept(stored -> reporter.sendMessage(
                             plugin.messages().get("report-sent",
-                                    Placeholder.parsed("id", Integer.toString(stored.id())),
-                                    Placeholder.unparsed("target", stored.targetName()))));
+                                    TextUtils.placeholder("id", Integer.toString(stored.id())),
+                                    TextUtils.placeholder("target", stored.targetName()))));
                 })
                 .exceptionally(error ->
                 {
